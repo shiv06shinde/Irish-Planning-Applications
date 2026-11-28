@@ -1,0 +1,8 @@
+step,rows,columns
+Raw file loaded,514022,39
+Personal data removed from DataFrame,514022,36
+Empty or unusable columns dropped,514022,30
+Received dates from 1 July 2021 or later,206254,30
+Removal of Exact duplicate rows,206231,30
+One row per application is present,206026,30
+Final clean dataset,206026,42
