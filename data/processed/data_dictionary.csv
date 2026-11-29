@@ -1,0 +1,42 @@
+column,dtype,missing_pct,role
+object_id,int64,0.0,identifier
+planning_authority,string,0.0,known at application - safe feature
+application_number,string,0.0,identifier
+description,string,0.0,known at application - safe feature
+development_address,string,0.0,known at application - safe feature
+application_status,string,1.7,AFTER application - never use as a feature
+application_type,string,0.1,known at application - safe feature
+decision,string,21.5,AFTER application - never use as a feature
+land_use_code,string,86.2,known at application - safe feature
+site_area_ha,float64,22.0,known at application - safe feature
+residential_units,float64,26.2,target (can be a feature for other tasks)
+one_off_house,float64,90.5,known at application - safe feature
+floor_area_m2,float64,31.8,target (can be a feature for other tasks)
+received_date,datetime64[us],0.0,known at application - safe feature
+withdrawn_date,datetime64[us],95.9,AFTER application - never use as a feature
+decision_date,datetime64[us],21.0,AFTER application - never use as a feature
+decision_due_date,datetime64[us],15.9,AFTER application - never use as a feature
+grant_date,datetime64[us],38.8,AFTER application - never use as a feature
+expiry_date,datetime64[us],54.2,AFTER application - never use as a feature
+appeal_ref,string,96.0,AFTER application - never use as a feature
+appeal_status,string,99.5,AFTER application - never use as a feature
+appeal_decision,string,96.4,AFTER application - never use as a feature
+appeal_decision_date,datetime64[us],96.5,AFTER application - never use as a feature
+appeal_submitted_date,datetime64[us],95.9,AFTER application - never use as a feature
+fi_request_date,datetime64[us],72.7,AFTER application - never use as a feature
+fi_received_date,datetime64[us],75.8,AFTER application - never use as a feature
+one_off_kpi,float64,32.7,known at application - safe feature
+extract_date,datetime64[us],0.0,AFTER application - never use as a feature
+application_id,string,0.0,identifier
+decision_outcome,str,21.5,AFTER application - never use as a feature
+application_type_group,str,0.1,known at application - safe feature
+longitude,float64,0.0,known at application - safe feature
+latitude,float64,0.0,known at application - safe feature
+decision_days,float64,21.0,target (can be a feature for other tasks)
+refused,float64,26.6,target (can be a feature for other tasks)
+within_8_weeks,float64,26.5,target (can be a feature for other tasks)
+fi_requested,int64,0.0,AFTER application - never use as a feature
+received_year,int32,0.0,known at application - safe feature
+received_month,int32,0.0,known at application - safe feature
+received_dayofweek,int32,0.0,known at application - safe feature
+description_length,int64,0.0,known at application - safe feature
