@@ -28,12 +28,12 @@ report/         IEEE report files
 ## How to reproduce
 1. Download the CSV from the link above into `data/raw/`
 2. Create the environment: `python -m venv .venv`, activate it, then `pip install -r requirements.txt`
-3. Run `notebooks/01_data_preparation.ipynb` top to bottom. It creates `data/processed/planning_clean.csv.gz`
+3. Run `notebooks/data_preparation.ipynb` top to bottom. It creates `data/processed/irish_planning_clean_dataset.csv.gz`
 4. Run notebooks in order of folder structure in readme
 
 ## Rules for the team
 - Never edit files in `data/raw/`
-- Always load data from `data/processed/planning_clean.csv.gz` and use the `split` column for train/test
+- Always load data from `data/processed/irish_planning_clean_dataset.csv.gz` and use the `split` column for train/test
 - Check `data/processed/data_dictionary.csv` before choosing features. Columns marked
   "AFTER application" must never be used as features (leakage)
 - Use `random_state=23` everywhere
