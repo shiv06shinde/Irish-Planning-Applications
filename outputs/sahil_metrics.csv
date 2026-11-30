@@ -1,0 +1,5 @@
+owner,task,model,split,notes,F1,BalancedAccuracy,ROC_AUC,PR_AUC
+sahil,within_period_classification,Majority class,test,FI-adjusted label; test split,0.9358,0.5,0.5,0.8793
+sahil,within_period_classification,Naive Bayes,test,FI-adjusted label; test split,0.8673,0.7122,0.774,0.9515
+sahil,within_period_classification,Logistic Regression,test,FI-adjusted label; test split,0.866,0.7284,0.8028,0.9609
+sahil,within_period_classification,Random Forest,test,FI-adjusted label; test split,0.9153,0.7303,0.8239,0.9667
