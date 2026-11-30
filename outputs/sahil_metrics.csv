@@ -1,0 +1,17 @@
+owner,task,model,split,notes,F1,BalancedAccuracy,ROC_AUC,PR_AUC,RMSE,MAE,R2,MAE_units,ExactMatch,Precision,Recall,Recall: floor area x100,Recall: decision time x50,"Recall: big building, tiny site",MAPE
+sahil,within_period_classification,Majority class,test,FI-adjusted label; test split,0.9358,0.5,0.5,0.8793,,,,,,,,,,,
+sahil,within_period_classification,Naive Bayes,test,FI-adjusted label; test split,0.8673,0.7122,0.774,0.9515,,,,,,,,,,,
+sahil,within_period_classification,Logistic Regression,test,FI-adjusted label; test split,0.866,0.7284,0.8028,0.9609,,,,,,,,,,,
+sahil,within_period_classification,Random Forest,test,FI-adjusted label; test split,0.9153,0.7303,0.8239,0.9667,,,,,,,,,,,
+sahil,residential_units_regression,Median predictor,test,log1p(units); councils that record units; test split,,,,,0.6246,0.3502,-0.4585,1.0285,0.5688,,,,,,
+sahil,residential_units_regression,Linear Regression,test,log1p(units); councils that record units; test split,,,,,0.4349,0.2811,0.2928,0.9231,0.7289,,,,,,
+sahil,residential_units_regression,XGBoost (structured only),test,log1p(units); councils that record units; test split,,,,,0.4433,0.2659,0.2653,0.8981,0.7543,,,,,,
+sahil,residential_units_regression,XGBoost,test,log1p(units); councils that record units; test split,,,,,0.379,0.2175,0.4628,0.8123,0.7932,,,,,,
+sahil,residential_units_regression,Reference: Linear Regression + floor area,test,log1p(units); councils that record units; test split,,,,,0.2858,0.1562,0.6947,0.7215,0.8222,,,,,,
+sahil,residential_units_regression,Reference: XGBoost + floor area,test,log1p(units); councils that record units; test split,,,,,0.1514,0.0413,0.9143,0.3784,0.9429,,,,,,
+sahil,anomaly_detection_planted,Tukey (raw values),test,planted anomalies in ordinary applications,0.6196,,,,,,,,,0.577,0.669,1.0,1.0,0.0071,
+sahil,anomaly_detection_planted,Tukey (log values),test,planted anomalies in ordinary applications,0.7151,,,,,,,,,0.821,0.6333,0.9,1.0,0.0,
+sahil,anomaly_detection_planted,Isolation Forest,test,planted anomalies in ordinary applications,0.75,,,,,,,,,0.8611,0.6643,0.9571,0.4429,0.5929,
+sahil,volume_forecast_6m,Seasonal naive,test,avg over national + 6 busiest complete councils; last 6 months held out,,,,,47.8478,41.7857,,,,,,,,,11.9
+sahil,volume_forecast_6m,Auto ARIMA (baseline),test,avg over national + 6 busiest complete councils; last 6 months held out,,,,,78.3673,72.0457,,,,,,,,,26.7265
+sahil,volume_forecast_6m,Holt-Winters,test,avg over national + 6 busiest complete councils; last 6 months held out,,,,,46.5988,40.371,,,,,,,,,12.5437
