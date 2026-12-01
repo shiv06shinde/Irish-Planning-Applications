@@ -1,0 +1,12 @@
+task,method,key result,validation,section,model,metric,score,role,gain_vs_best_baseline
+Dimensionality reduction,PCA (5 components),80.1% of variance kept,stability across random halves ≥ 0.998,data mining,,,,,
+Clustering (baseline),"K-Means (k=3), all points","silhouette 0.35, Davies-Bouldin 1.205",stable across random starts,data mining,,,,,
+Clustering (main),"HDBSCAN (mcs=500, ms=10), non-noise points","silhouette 0.394, Davies-Bouldin 0.961, noise 37.7%",moderately stable when data changes,data mining,,,,,
+Regression (log10 floor area),,,,machine learning,Median baseline,R²,-0.008,baseline,-0.56
+Regression (log10 floor area),,,,machine learning,Linear Regression (degree 1),R²,0.552,baseline,0.0
+Regression (log10 floor area),,,,machine learning,Polynomial Regression (degree 3),R²,0.586,proposed,0.034
+Classification (development category),,,,machine learning,Majority class,Macro F1,0.224,baseline,-0.271
+Classification (development category),,,,machine learning,Naive Bayes,Macro F1,0.433,baseline,-0.062
+Classification (development category),,,,machine learning,Logistic Regression,Macro F1,0.495,baseline,0.0
+Classification (development category),,,,machine learning,SVM (RBF),Macro F1,0.558,proposed,0.063
+Classification (development category),,,,machine learning,SVM (RBF) on PCA features,Macro F1,0.553,proposed,0.058
