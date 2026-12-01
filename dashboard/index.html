@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irish Planning Applications: Risk Checker</title>
+<meta name="description" content="H9DMML project: explore what gets built and refused in Irish planning applications, and check the historical refusal risk and decision time of a planned application.">
+<style>
+:root{
+  --bg:#f6f7f5; --card:#ffffff; --ink:#1d2b2e; --muted:#5d6b6e; --line:#dfe5e3;
+  --brand:#1f4e4f; --brand2:#7a1f44; --good:#2e7d32; --warn:#b26a00; --bad:#b03a2e; --soft:#e9f0ee;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#10191b; --card:#172326; --ink:#e7eeee; --muted:#9db0b2; --line:#26383b; --brand:#6fb7b5; --brand2:#e08aa9; --good:#7bc47f; --warn:#e3a94a; --bad:#ee8b7f; --soft:#1d2e31;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--brand)}
+header{background:var(--brand);color:#fff;padding:28px 16px 22px}
+@media (prefers-color-scheme: dark){header{background:#16302f;color:#e7eeee}}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{margin:0 0 4px;font-size:1.65rem;line-height:1.25}
+header p{margin:0;opacity:.9;max-width:760px}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:14px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+main{padding:20px 0 60px}
+.notice{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:12px 14px;margin:0 0 18px;font-size:.93rem}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.grid>*{min-width:0}
+.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h2{margin:0 0 12px;font-size:1.1rem}
+.card h3{margin:16px 0 6px;font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+.hint{font-weight:400;color:var(--muted);font-size:.82rem}
+input[type=text],input[type=number],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:92px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:600;font-size:.9rem}
+.check input{width:18px;height:18px}
+.btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme: dark){.btn{color:#10191b}}
+.btn.alt{background:none;color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--soft);border-radius:10px;padding:12px 14px}
+.kpi .v{font-size:1.8rem;font-weight:700;line-height:1.15}
+.kpi .l{font-size:.82rem;color:var(--muted)}
+.band{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:.85rem;color:#fff}
+.band.low{background:var(--good)}.band.mid{background:var(--warn)}.band.high{background:var(--bad)}
+@media (prefers-color-scheme: dark){.band{color:#10191b}}
+.meter{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--good),var(--warn),var(--bad));position:relative;margin:12px 0 4px}
+.meter i{position:absolute;top:-4px;width:4px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.meter-l{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+ul.clean{list-style:none;margin:0;padding:0}
+ul.clean li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+ul.clean li:last-child{border:0}
+.up{color:var(--bad);font-weight:700;white-space:nowrap}.down{color:var(--good);font-weight:700;white-space:nowrap}
+.small{font-size:.85rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.chartbox{position:relative;height:340px}
+.chartbox.tall{height:640px}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:16px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;background:#fff}
+figcaption{padding:10px 14px;font-size:.88rem}
+figcaption b{display:block}
+.tag{font-size:.75rem;color:var(--muted)}
+.hidden{display:none}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:.85rem}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>What gets built, what gets refused, and why?</h1>
+    <p>A data mining and machine learning study of 206,026 Irish planning applications (July 2021 to 2026). Check the historical refusal risk and typical decision time of a planned application, explore the patterns, and see every model result.</p>
+  </div>
+</header>
+<nav aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="check">Check an application</button>
+  <button role="tab" aria-selected="false" data-tab="explore">Explore the data</button>
+  <button role="tab" aria-selected="false" data-tab="results">Model results</button>
+  <button role="tab" aria-selected="false" data-tab="about">About</button>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="tab-check">
+  <div class="notice"><b>This is a study tool, not planning advice.</b> It ranks how similar past applications fared. It cannot say whether a plan will be accepted: the model finds refusals only moderately well (see Model results). Planning decisions depend on policy, site and local factors it cannot see.</div>
+  <div class="grid two">
+    <div class="card">
+      <h2>Your application</h2>
+      <label for="council">Planning authority</label>
+      <select id="council"></select>
+      <label for="ptype">Application type</label>
+      <select id="ptype"></select>
+      <label for="desc">Development description <span class="hint">as it would appear on the application</span></label>
+      <textarea id="desc" placeholder="e.g. Permission for a two storey dwelling house, domestic garage, wastewater treatment system and new vehicular entrance"></textarea>
+      <div class="row">
+        <div><label for="site">Site area (hectares) <span class="hint">optional</span></label><input id="site" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 0.25"></div>
+        <div><label for="floor">Floor area (m²) <span class="hint">optional</span></label><input id="floor" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 180"></div>
+      </div>
+      <div class="row">
+        <div><label for="units">Homes proposed <span class="hint">optional</span></label><input id="units" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 1"></div>
+        <div><label for="month">Month received</label><select id="month"></select></div>
+      </div>
+      <label class="check"><input id="oneoff" type="checkbox"> One-off house in the countryside</label>
+      <div class="btns">
+        <button class="btn" id="run">Check</button>
+        <button class="btn alt" id="example1">Example: rural house</button>
+        <button class="btn alt" id="example2">Example: house extension</button>
+      </div>
+    </div>
+
+    <div id="out" class="card">
+      <div class="empty">Fill in the form and press <b>Check</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-explore" class="hidden">
+  <div class="grid charts">
+    <div class="card"><h2>Refusal rate by council</h2><p class="small">Share of granted or refused applications that were refused (councils with 100+ decisions).</p><div class="chartbox tall"><canvas id="ch-council" role="img" aria-label="Bar chart of refusal rate by council"></canvas></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>Refusal rate by application type</h2><div class="chartbox"><canvas id="ch-type" role="img" aria-label="Bar chart of refusal rate by application type"></canvas></div></div>
+      <div class="card"><h2>Median decision time by month received</h2><p class="small">November and December applications take about a week longer: the Christmas period does not count towards the statutory clock.</p><div class="chartbox"><canvas id="ch-month" role="img" aria-label="Bar chart of median decision days by month received"></canvas></div></div>
+    </div>
+    <div class="card"><h2>Application volume by month</h2><p class="small">Difference from the average month, 2022 to 2025. January is about a third below average.</p><div class="chartbox"><canvas id="ch-vol" role="img" aria-label="Bar chart of application volume by month"></canvas></div></div>
+    <div class="card"><h2>Combinations linked to refusal (Apriori)</h2><p class="small">Lift is how many times more often refusal occurs than the average. Rules were found on training data and re-checked on test data.</p>
+      <div class="tablewrap"><table id="rules"><thead><tr><th>If the application has</th><th class="n">Train lift</th><th class="n">Test lift</th><th class="n">Test cases</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="tab-results" class="hidden">
+  <div class="grid">
+    <div class="card"><h2>All models against their baselines</h2><p class="small">Every model is scored on test rows that were never used for fitting. Baselines are the ones named in the project proposal.</p><div class="tablewrap"><table id="summary"><thead><tr><th>Member</th><th>Task</th><th>Model</th><th>Result</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card"><h2>This page's risk model: does it do what it says?</h2>
+      <p class="small">The risk checker uses a compact Logistic Regression that runs in your browser (<span id="mfeat"></span> features). Past test applications were sorted into ten groups by predicted risk. If the model is honest, the predicted and actual refusal rates should be close.</p>
+      <div class="kpis" id="mkpis" style="margin-bottom:14px"></div>
+      <div class="chartbox"><canvas id="ch-cal" role="img" aria-label="Chart of predicted against actual refusal rate in ten risk groups"></canvas></div></div>
+    <div class="card"><h2>Figures from the notebooks</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px" id="figfilter"></div>
+      <div class="figs" id="figs"></div></div>
+  </div>
+</section>
+
+<section id="tab-about" class="hidden">
+  <div class="card" style="max-width:820px">
+    <h2>About this project</h2>
+    <p><b>Question.</b> What gets built, what gets refused, and why? Data: National Planning Application Database, data.gov.ie (CC BY 4.0), 31 planning authorities, 206,026 applications received from July 2021. Applicant names and addresses were removed before analysis.</p>
+    <p><b>Team.</b> Prathmesh Arya (x25248677), Sahil Manjrekar (x26125935) and Shivam Shinde (x25223151), National College of Ireland, H9DMML Data Mining and Machine Learning.</p>
+    <h3>How the checker works</h3>
+    <p>Only information known when an application is made is used: council, application type, description words, site and floor size, number of homes, one-off house flag. Decision, further-information and appeal fields are never features. The text is cleaned so notes added after the application (for example "further information received") are cut off before words are counted.</p>
+    <p>The refusal estimate is a Logistic Regression trained on granted or refused applications. Decision times are the historical decision times of applications with the same council and type (falling back to the council, the type, then all applications when there are fewer than 30 to 40 cases).</p>
+    <h3>Limits</h3>
+    <ul>
+      <li>Refusal is a minority outcome (about 1 in 8). The model ranks risk but cannot predict a decision.</li>
+      <li>Results show association, not cause. A council's rate may reflect the kinds of sites it receives.</li>
+      <li>Applications received in the newest 270 days are left out of training, because many have no decision yet.</li>
+      <li>Floor area and number of homes are missing for many applications, and 7 of 31 councils do not record homes.</li>
+    </ul>
+    <p class="small">Code and notebooks: <a href="https://github.com/shiv06shinde/Irish-Planning-Applications">github.com/shiv06shinde/Irish-Planning-Applications</a></p>
+  </div>
+</section>
+
+</div></main>
+<footer><div class="wrap">Study tool for a university project. Not planning, legal or professional advice. Contains public sector information licensed under CC BY 4.0.</div></footer>
+
+<script src="vendor/chart.umd.js"></script>
+<script>
+"use strict";
+let M=null,RES=null;
+const $=s=>document.querySelector(s);
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const pct=(x,d=1)=>(x*100).toFixed(d)+"%";
+const nice=s=>s.replace(/_/g," ").replace(/ County Council$| City Council$| Council$/,m=>m.replace(" Council","")).replace(/^./,c=>c.toUpperCase());
+const shortC=s=>s.replace(" City and County Council"," City & County").replace(" County Council"," County").replace(" City Council"," City").replace(" Council","");
+
+/* ---------- model (same steps as the Python training script) ---------- */
+const LATE=/(?:significant\s+)?(?:further|additional)\s+information|\bai\b|\bfi\b|unsolicited|clarification|revised\s+(?:plans|public|notices|drawings|particulars)|\breceived\b|\bgranted\b|\bnatura\s+impact/;
+function features(text){
+  let s=String(text||"").toLowerCase();
+  const m=s.match(LATE); if(m) s=s.slice(0,m.index);
+  s=s.replace(/[0-9]+/g," ");
+  const stop=M._stopSet||(M._stopSet=new Set(M.stop));
+  const toks=(s.match(/\b[a-z][a-z]+\b/g)||[]).filter(t=>!stop.has(t));
+  const out=new Set(toks);
+  for(let i=0;i<toks.length-1;i++) out.add(toks[i]+" "+toks[i+1]);
+  return out;
+}
+function score(inp){
+  const idx=M._idx||(M._idx=Object.fromEntries(M.names.map((n,i)=>[n,i])));
+  const c=M.coef, parts=[]; let z=M.intercept;
+  const add=(label,val,kind)=>{ if(val!==0){z+=val; parts.push({label,val,kind});} };
+  const num=(key,v,valid,zi,mi)=>{
+    if(valid){ const zz=(Math.log10(v)-M.ref[key])/M.sd[key]; add(null,c[idx[zi]]*zz,"num:"+key); }
+    else { add(null,c[idx[mi]],"miss:"+key); }
+  };
+  const site=parseFloat(inp.site), floor=parseFloat(inp.floor), units=parseFloat(inp.units);
+  num("sa",site,site>0,"sa_z","sa_miss");
+  num("fa",floor,floor>1,"fa_z","fa_miss");
+  if(units>=0){ const zz=(Math.log1p(units)-M.ref.un)/M.sd.un; add(null,c[idx["un_z"]]*zz,"num:un"); } else add(null,c[idx["un_miss"]],"miss:un");
+  if(inp.oneoff) add("One-off house",c[idx["one_off"]],"oneoff");
+  const ci=idx["c:"+inp.council]; if(ci!==undefined) add("Council: "+shortC(inp.council),c[ci],"council");
+  const ti=idx["t:"+inp.ptype]; if(ti!==undefined) add("Type: "+nice(inp.ptype),c[ti],"type");
+  const words=features(inp.desc); words.forEach(w=>{const wi=idx["w:"+w]; if(wi!==undefined) add("Wording: “"+w+"”",c[wi],"word");});
+  return {p:1/(1+Math.exp(-z)),parts};
+}
+function percentile(p){ let k=0; for(const v of M.pct){ if(v<=p) k++; } return Math.min(99,Math.max(1,Math.round(k-1))); }
+function calibrated(p){ let best=M.cal[0],d=1e9; for(const b of M.cal){const x=Math.abs(b.predicted-p); if(x<d){d=x;best=b;}} return best; }
+function daysFor(council,type){
+  const D=M.days, k=council+"|"+type;
+  if(D.cell[k]) return {s:D.cell[k],src:shortC(council)+" and "+nice(type)};
+  if(D.council[council]) return {s:D.council[council],src:"all types in "+shortC(council)};
+  if(D.type[type]) return {s:D.type[type],src:"all councils, "+nice(type)};
+  return {s:D.all,src:"all applications"};
+}
+
+/* ---------- check tab ---------- */
+function run(){
+  const inp={council:$("#council").value,ptype:$("#ptype").value,desc:$("#desc").value,site:$("#site").value,floor:$("#floor").value,units:$("#units").value,oneoff:$("#oneoff").checked,month:+$("#month").value};
+  const r=score(inp), p=r.p, pc=percentile(p), cal=calibrated(p);
+  const cAvg=M.by_council[inp.council]?.rate, tAvg=M.by_type[inp.ptype]?.rate, nat=M.base;
+  const band=pc>=90?["high","Highest tenth"]:pc>=75?["mid","Higher than most"]:pc>=40?["mid","Typical"]:["low","Lower than most"];
+  const dy=daysFor(inp.council,inp.ptype), s=dy.s;
+  // drivers: merge numeric parts into one line each
+  const label={"num:sa":"Site area","num:fa":"Floor area","num:un":"Homes proposed","miss:sa":"Site area not given","miss:fa":"Floor area not given","miss:un":"Homes not given"};
+  const drivers=r.parts.map(x=>({label:x.label||label[x.kind]||x.kind,val:x.val})).filter(x=>Math.abs(x.val)>=0.04);
+  const up=drivers.filter(x=>x.val>0).sort((a,b)=>b.val-a.val).slice(0,5), down=drivers.filter(x=>x.val<0).sort((a,b)=>a.val-b.val).slice(0,5);
+  const li=(x,c)=>`<li><span>${esc(x.label)}</span><span class="${c}">${x.val>0?"+":""}${x.val.toFixed(2)}</span></li>`;
+  // anomaly check
+  const msgs=[]; const site=parseFloat(inp.site), floor=parseFloat(inp.floor);
+  if(site>0){const L=Math.log10(site),f=M.fences.site_area_ha; if(L<f[0]||L>f[1]) msgs.push(`Site area ${site} ha is far outside the usual range (${(10**f[0]).toExponential(1)} to ${(10**f[1]).toFixed(0)} ha). Check it is correct.`);}
+  if(floor>1){const L=Math.log10(floor),f=M.fences.floor_area_m2; if(L<f[0]||L>f[1]) msgs.push(`Floor area ${floor} m² is far outside the usual range (${(10**f[0]).toFixed(1)} to ${Math.round(10**f[1]).toLocaleString()} m²). Check it is correct.`);}
+  if(floor>0&&floor<=1) msgs.push("A floor area of 1 m² or less is treated as missing: it is a common placeholder in the data.");
+  if(site>0&&floor>1&&Math.log10(floor)-Math.log10(site*10000)>0.7) msgs.push("The floor area is much larger than the site area. That is possible for apartments but unusual: check both.");
+  const mention=(inp.desc.match(/(\d+)\s*(?:no\.?|number|nr\.?)?\s*(?:new\s+)?(?:detached\s+|semi-detached\s+|terraced\s+|two\s+storey\s+|three\s+storey\s+)*(?:dwelling|house|apartment|unit|home|flat|bungalow)/i)||[])[1];
+  if(mention&&inp.units===""&&+mention>1) msgs.push(`The description mentions ${mention} homes. Adding the number of homes can change the estimate.`);
+  const rec=M.units_recorded[inp.council]; if(rec!==undefined&&rec<0.15&&inp.units!=="") msgs.push(`${shortC(inp.council)} rarely records the number of homes, so the training data for that field is thin there.`);
+  $("#out").innerHTML=`
+    <h2>Result</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${pct(p,0)}</div><div class="l">estimated chance of refusal<br>(national average ${pct(nat,0)})</div></div>
+      <div class="kpi"><div class="v"><span class="band ${band[0]}">${band[1]}</span></div><div class="l">${ord(pc)} percentile of past applications</div></div>
+      <div class="kpi"><div class="v">${Math.round(s.p50)} days</div><div class="l">typical decision time<br>(middle half: ${Math.round(s.p25)} to ${Math.round(s.p75)})</div></div>
+    </div>
+    <div class="meter" aria-hidden="true"><i style="left:${pc}%"></i></div>
+    <div class="meter-l"><span>lower risk</span><span>higher risk</span></div>
+    <p class="small" style="margin-top:10px">Among past test applications that scored like this one, <b>${pct(cal.actual,0)}</b> were actually refused (${cal.n.toLocaleString()} cases). ${cAvg!==undefined?`${shortC(inp.council)} refuses ${pct(cAvg,1)} of its decided applications`:""}${tAvg!==undefined?`; ${nice(inp.ptype)} applications ${pct(tAvg,1)}`:""}.</p>
+    <h3>Decision time</h3>
+    <p style="margin:0">Based on ${s.n.toLocaleString()} past decisions (${esc(dy.src)}): half were decided within <b>${Math.round(s.p50)} days</b>, nine in ten within <b>${Math.round(s.p90)} days</b>. <b>${pct(s.w8,0)}</b> were decided within 56 calendar days; the statutory 8 weeks pauses for further-information requests, so the true on-time share is higher.</p>
+    ${inp.month>=11?`<p class="small">Received in ${MONTHS[inp.month-1]}: expect about a week longer. Applications received in November and December have a median of ${Math.round(M.median_by_month[inp.month])} days against about 54 for the rest of the year, because the Christmas period does not count.</p>`:""}
+    <h3>What moves the estimate</h3>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">
+      <div><div class="small" style="margin-bottom:4px">Raises risk</div><ul class="clean">${up.map(x=>li(x,"up")).join("")||'<li><span class="small">Nothing notable</span></li>'}</ul></div>
+      <div><div class="small" style="margin-bottom:4px">Lowers risk</div><ul class="clean">${down.map(x=>li(x,"down")).join("")||'<li><span class="small">Nothing notable</span></li>'}</ul></div>
+    </div>
+    <p class="small">Numbers are the contribution to the model score (log-odds). Only words that were common in the training descriptions are scored.</p>
+    ${msgs.length?`<h3>Data checks</h3><ul class="clean">${msgs.map(m=>`<li><span>${esc(m)}</span></li>`).join("")}</ul>`:""}
+    <p class="small" style="margin-top:14px"><b>Remember:</b> this ranks historical risk only. It is not planning advice and does not predict the decision on a real application.</p>`;
+}
+const ord=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||"th");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function example(k){
+  if(k===1){ $("#council").value=pick("Kildare"); $("#ptype").value="permission"; $("#desc").value="Permission for a two storey dwelling house, domestic garage, wastewater treatment system, percolation area and new vehicular entrance onto the public road"; $("#site").value="0.4"; $("#floor").value="220"; $("#units").value="1"; $("#oneoff").checked=true; $("#month").value="5"; }
+  else { $("#council").value=pick("South Dublin"); $("#ptype").value="permission"; $("#desc").value="Single storey extension to the rear of existing house, attic conversion with dormer window and rooflights"; $("#site").value="0.03"; $("#floor").value="45"; $("#units").value="1"; $("#oneoff").checked=false; $("#month").value="3"; }
+  run();
+}
+const pick=part=>M.councils.find(c=>c.includes(part))||M.councils[0];
+
+/* ---------- charts ---------- */
+const charts={};
+function bar(id,labels,data,{horizontal=false,fmt=v=>v,color,colors,title}={}){
+  if(charts[id]) charts[id].destroy();
+  const ink=css("--ink"), grid=css("--line"), muted=css("--muted");
+  charts[id]=new Chart($(id),{type:"bar",data:{labels,datasets:[{data,backgroundColor:colors||color||css("--brand"),borderRadius:3}]},
+    options:{indexAxis:horizontal?"y":"x",responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed[horizontal?"x":"y"])}}},
+      scales:{x:{ticks:Object.assign({color:muted},horizontal?{callback:v=>fmt(v)}:{}),grid:{color:grid}},y:{ticks:Object.assign({color:muted},horizontal?{}:{callback:v=>fmt(v)}),grid:{color:grid}}}}});
+}
+function drawExplore(){
+  const nat=M.base;
+  const c=Object.entries(M.by_council).filter(([,v])=>v.n>=100).sort((a,b)=>a[1].rate-b[1].rate);
+  bar("#ch-council",c.map(x=>shortC(x[0])),c.map(x=>x[1].rate),{horizontal:true,fmt:v=>pct(v,0)});
+  const t=Object.entries(M.by_type).filter(([,v])=>v.n>=300).sort((a,b)=>a[1].rate-b[1].rate);
+  bar("#ch-type",t.map(x=>nice(x[0])),t.map(x=>x[1].rate),{horizontal:true,fmt:v=>pct(v,0),color:css("--brand2")});
+  const mm=Object.keys(M.median_by_month).sort((a,b)=>a-b);
+  bar("#ch-month",mm.map(m=>MONTHS[m-1].slice(0,3)),mm.map(m=>M.median_by_month[m]),{fmt:v=>Math.round(v)+" days",colors:mm.map(m=>m>=11?css("--brand2"):css("--brand"))});
+  const vv=Object.keys(M.monthly_vol).sort((a,b)=>a-b);
+  bar("#ch-vol",vv.map(m=>MONTHS[m-1].slice(0,3)),vv.map(m=>M.monthly_vol[m]),{fmt:v=>(v>0?"+":"")+pct(v,0),colors:vv.map(m=>M.monthly_vol[m]<0?css("--bad"):css("--brand"))});
+}
+const RULES=[["Kildare + “entrance”",3.01,2.59,330],["Extension of duration (application type)",2.97,3.06,447],["“treatment” + “vehicular”",2.04,2.17,670],["“access” + “treatment”",1.98,2.17,508],["“parking” + “vehicular”",1.90,1.79,569],["Fingal + “storey”",1.86,2.04,568],["“road” + “vehicular”",1.85,2.08,558],["Kildare + “storey”",1.82,1.62,601],["“detached” + “vehicular”",1.82,2.02,570],["“access” + “boundary”",1.80,1.67,611]];
+
+/* ---------- results tab ---------- */
+function fmt(v,d=3){return v===null||v===undefined?"":Number(v).toFixed(d)}
+function summaryRows(){
+  const S=RES.results.sahil_metrics, P=RES.results.prathmesh_metrics, rows=[];
+  const g=(a,t,m)=>a.find(x=>x.task===t&&x.model===m);
+  const add=(who,task,model,txt,best)=>rows.push(`<tr${best?' style="font-weight:600"':''}><td>${who}</td><td>${task}</td><td>${model}</td><td>${txt}</td></tr>`);
+  for(const x of P){
+    if(x.task==="decision_days_regression") add("Prathmesh","Decision days (Lasso)",x.model,`R² ${fmt(x.R2)} · RMSE ${fmt(x.RMSE)} (log) · MAE ${fmt(x.MAE_days,1)} days`,x.model.startsWith("Lasso (best"));
+    if(x.task==="granted_vs_refused_classification") add("Prathmesh","Granted vs refused",x.model,`F1 ${fmt(x.F1)} · bal. acc. ${fmt(x.BalancedAccuracy)} · ROC-AUC ${fmt(x.ROC_AUC)} · PR-AUC ${fmt(x.PR_AUC)}`,x.model==="Logistic Regression");
+    if(x.task==="topic_modelling") add("Prathmesh","Topic modelling",x.model,`${x.Topics} topics · coherence ${fmt(x.Coherence_NPMI)} · coverage ${pct(x.Coverage,0)}`,x.model==="BERTopic");
+    if(x.task==="association_rules") add("Prathmesh","Association rules",x.model,`${x.Itemsets.toLocaleString()} itemsets · top rule lift ${fmt(x.Top_rule_lift_train,2)} (train), ${fmt(x.Top_rule_lift_test,2)} (test)`,true);
+  }
+  for(const x of S){
+    if(x.task==="within_period_classification") add("Sahil","Decided within 8 weeks",x.model,`F1 ${fmt(x.F1)} · bal. acc. ${fmt(x.BalancedAccuracy)} · ROC-AUC ${fmt(x.ROC_AUC)} · PR-AUC ${fmt(x.PR_AUC)}`,x.model==="Random Forest");
+    if(x.task==="residential_units_regression") add("Sahil","Residential units (log)",x.model,`R² ${fmt(x.R2)} · RMSE ${fmt(x.RMSE)} · MAE ${fmt(x.MAE_units,2)} units`,x.model==="XGBoost");
+    if(x.task==="anomaly_detection_planted") add("Sahil","Planted anomaly test",x.model,`F1 ${fmt(x.F1)} · precision ${fmt(x.Precision)} · recall ${fmt(x.Recall)}`,x.model==="Isolation Forest");
+    if(x.task==="volume_forecast_6m") add("Sahil","6-month volume forecast",x.model,`MAE ${fmt(x.MAE,1)} · RMSE ${fmt(x.RMSE,1)} · MAPE ${fmt(x.MAPE,1)}%`,x.model==="Holt-Winters");
+  }
+  for(const x of RES.results.clustering_comparison) add("Shivam","Clustering",x.method,`silhouette ${fmt(x.silhouette)} · Davies-Bouldin ${fmt(x.davies_bouldin)} · noise ${fmt(x.noise_pct,1)}%`,x.method.startsWith("HDBSCAN"));
+  for(const x of RES.results.regression_test) add("Shivam","Floor area (log10)",x.model,`R² ${fmt(x.r2)} · RMSE ${fmt(x.rmse_log)} · MAE ${fmt(x.mae_log)}`,x.model.startsWith("Polynomial"));
+  for(const x of RES.results.classification_results) add("Shivam","Development category",x.model,`macro F1 ${fmt(x.test_macro_f1)} · bal. acc. ${fmt(x.test_bal_acc)} · accuracy ${fmt(x.test_accuracy)}`,x.model==="SVM (RBF)");
+  $("#summary tbody").innerHTML=rows.join("");
+}
+function drawResults(){
+  $("#mfeat").textContent=M.model.features.toLocaleString();
+  $("#mkpis").innerHTML=[["ROC-AUC",M.model.roc_auc.toFixed(3)],["PR-AUC",M.model.pr_auc.toFixed(3)+" (baseline "+M.base.toFixed(3)+")"],["Top-decile lift",M.model.top_decile_lift+"×"],["Test applications",M.model.n_test.toLocaleString()]].map(([l,v])=>`<div class="kpi"><div class="v" style="font-size:1.3rem">${v}</div><div class="l">${l}</div></div>`).join("");
+  if(charts.cal) charts.cal.destroy();
+  charts.cal=new Chart($("#ch-cal"),{type:"bar",data:{labels:M.cal.map((b,i)=>"Group "+(i+1)),datasets:[{label:"Predicted",data:M.cal.map(b=>b.predicted),backgroundColor:css("--muted"),borderRadius:3},{label:"Actual",data:M.cal.map(b=>b.actual),backgroundColor:css("--brand2"),borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{color:css("--ink")}},tooltip:{callbacks:{label:c=>c.dataset.label+": "+pct(c.parsed.y,1)}}},scales:{x:{ticks:{color:css("--muted")},grid:{color:css("--line")}},y:{ticks:{color:css("--muted"),callback:v=>pct(v,0)},grid:{color:css("--line")}}}}});
+  summaryRows();
+  const owners=["All","Prathmesh","Sahil","Shivam"]; $("#figfilter").innerHTML=owners.map((o,i)=>`<button class="btn ${i?"alt":""}" data-o="${o}">${o}</button>`).join("");
+  const draw=o=>{ $("#figs").innerHTML=RES.figures.filter(f=>o==="All"||f.owner===o).map(f=>`<figure><img loading="lazy" src="img/${f.file}" width="${f.w}" height="${f.h}" alt="${esc(f.title)}"><figcaption><b>${esc(f.title)}</b><span class="tag">${f.owner}</span></figcaption></figure>`).join(""); document.querySelectorAll("#figfilter button").forEach(b=>b.classList.toggle("alt",b.dataset.o!==o)); };
+  $("#figfilter").onclick=e=>{const b=e.target.closest("button"); if(b) draw(b.dataset.o)}; draw("All");
+}
+
+/* ---------- boot ---------- */
+const drawn={};
+function show(tab){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  ["check","explore","results","about"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
+  if(tab==="explore"&&!drawn.e){drawExplore();drawn.e=1;}
+  if(tab==="results"&&!drawn.r){drawResults();drawn.r=1;}
+  history.replaceState(null,"","#"+tab);
+}
+Promise.all([fetch("data/model.json").then(r=>r.json()),fetch("data/results.json").then(r=>r.json())]).then(([m,r])=>{
+  M=m;RES=r;window.__M=M;
+  $("#council").innerHTML=M.councils.map(c=>`<option value="${esc(c)}">${esc(shortC(c))}</option>`).join("");
+  $("#ptype").innerHTML=M.types.map(t=>`<option value="${esc(t)}">${esc(nice(t))}</option>`).join("");
+  $("#month").innerHTML=MONTHS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
+  $("#ptype").value="permission"; $("#month").value=String(new Date().getMonth()+1);
+  $("#rules tbody").innerHTML=RULES.map(x=>`<tr><td>${x[0]}</td><td class="n">${x[1].toFixed(2)}</td><td class="n">${x[2].toFixed(2)}</td><td class="n">${x[3]}</td></tr>`).join("");
+  $("#run").onclick=run; $("#example1").onclick=()=>example(1); $("#example2").onclick=()=>example(2);
+  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+  const h=location.hash.slice(1); if(["explore","results","about"].includes(h)) show(h);
+  window.__ready=true;
+}).catch(e=>{ $("#out").innerHTML='<div class="empty">Could not load the data files. '+esc(e.message)+'</div>'; });
+</script>
+</body>
+</html>
