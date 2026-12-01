@@ -1,0 +1,6 @@
+model,cv_rmse,cv_rmse_std,cv_mae,cv_r2,train_r2
+Median baseline,0.3939,0.0066,0.2544,-0.008,-0.0079
+Polynomial degree 1 (= Linear Regression),0.2597,0.0022,0.1899,0.5614,0.563
+Polynomial degree 2,0.2525,0.0026,0.184,0.5856,0.5889
+Polynomial degree 3,0.2507,0.0039,0.1806,0.5914,0.6071
+Polynomial degree 4,0.2675,0.0189,0.1797,0.5341,0.6214
