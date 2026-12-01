@@ -1,0 +1,8 @@
+cluster,size,residential_new_pct,extension_pct,commercial_pct,one_off_pct,retention_pct,dublin_pct,median_site_ha,floor_recorded_pct,top_council
+-1,11315,23,36,13,10,0,10,0.39,20,Donegal
+0,5198,11,54,11,17,100,14,0.21,16,Cork
+1,3366,76,17,1,100,0,0,0.31,100,Donegal
+2,1185,55,37,1,100,0,0,0.25,0,Kerry
+3,954,41,50,2,0,0,3,0.24,100,Meath
+4,4990,14,55,11,0,0,79,0.04,0,Dublin City
+5,2992,38,34,8,0,0,0,0.13,0,Cork

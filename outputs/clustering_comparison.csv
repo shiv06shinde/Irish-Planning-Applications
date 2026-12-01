@@ -1,0 +1,4 @@
+method,clusters,noise_pct,silhouette,davies_bouldin
+"K-Means (k=3), all points",3,0.0,0.35,1.205
+"HDBSCAN (mcs=500, ms=10), non-noise points",6,37.7,0.394,0.961
+K-Means (k=3) on the same non-noise points,3,0.0,0.404,1.087
