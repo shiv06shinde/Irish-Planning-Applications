@@ -1,0 +1,28 @@
+# Python 3.10+ recommended. Install everything with:  pip install -r requirements.txt
+# Minimum versions are the oldest the notebooks were checked against; newer versions are fine.
+
+# data handling and plots
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+matplotlib>=3.8
+
+# machine learning (Random Forest, Naive Bayes, Logistic Regression, Lasso, LDA, Isolation Forest, pipelines)
+scikit-learn>=1.4
+
+# Sahil: XGBoost with SHAP, time series (STL, SARIMAX, Holt-Winters)
+xgboost>=2.0
+shap>=0.44
+statsmodels>=0.14
+
+# Prathmesh: topic modelling (LDA vs BERTopic) and Apriori association rules
+bertopic>=0.16
+sentence-transformers>=2.7
+umap-learn>=0.5
+hdbscan>=0.8.33
+mlxtend>=0.23
+
+# notebooks
+jupyter
+ipykernel
+nbformat>=5.9
