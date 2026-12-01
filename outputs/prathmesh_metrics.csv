@@ -1,0 +1,11 @@
+owner,task,model,split,notes,RMSE,MAE,R2,MAE_days,F1,BalancedAccuracy,ROC_AUC,PR_AUC,Topics,Coherence_NPMI,Diversity,Coverage,Itemsets,Refusal_rules_lift_ge_1.8,Top_rule_lift_train,Top_rule_lift_test,Share_holding_on_test
+prathmesh,decision_days_regression,Median baseline,test,log1p(days) capped at 355; applications up to 2026-02-27,0.6771,0.4346,-0.3322,44.762,,,,,,,,,,,,,
+prathmesh,decision_days_regression,Linear Regression (baseline),test,log1p(days) capped at 355; applications up to 2026-02-27,0.542,0.4394,0.1464,44.7632,,,,,,,,,,,,,
+prathmesh,decision_days_regression,Lasso (best CV),test,log1p(days) capped at 355; applications up to 2026-02-27,0.5436,0.4454,0.1415,45.2399,,,,,,,,,,,,,
+prathmesh,decision_days_regression,"Lasso (sparser, 1-SE)",test,log1p(days) capped at 355; applications up to 2026-02-27,0.5444,0.4466,0.1389,45.3417,,,,,,,,,,,,,
+prathmesh,granted_vs_refused_classification,Majority class,test,refused = positive class; applications up to 2026-02-27,,,,,0.0,0.5,0.5,0.1215,,,,,,,,,
+prathmesh,granted_vs_refused_classification,Naive Bayes (baseline),test,refused = positive class; applications up to 2026-02-27,,,,,0.3087,0.6065,0.7452,0.2593,,,,,,,,,
+prathmesh,granted_vs_refused_classification,Logistic Regression,test,refused = positive class; applications up to 2026-02-27,,,,,0.3573,0.6984,0.7654,0.2967,,,,,,,,,
+prathmesh,topic_modelling,LDA,test,"20,000 training descriptions; k chosen by coherence",,,,,,,,,6.0,0.2153,0.8333,1.0,,,,,
+prathmesh,topic_modelling,BERTopic,test,"20,000 training descriptions; MiniLM sentence embeddings",,,,,,,,,14.0,0.3239,0.8429,0.6938,,,,,
+prathmesh,association_rules,Apriori,test,"min_support 0.004, max_len 3, items: 60 words + councils + types + outcome",,,,,,,,,,,,,9571.0,10.0,3.0113,2.5932,1.0
