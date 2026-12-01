@@ -1,0 +1,6 @@
+model,cv_macro_f1,cv_bal_acc,test_macro_f1,test_bal_acc,test_accuracy
+Majority class,0.225,0.333,0.224,0.333,0.507
+Naive Bayes,0.444,0.466,0.433,0.442,0.586
+Logistic Regression,0.495,0.581,0.495,0.581,0.517
+SVM (RBF),0.557,0.604,0.558,0.607,0.592
+SVM (RBF) on PCA features,0.558,0.607,0.553,0.604,0.587
